@@ -1,0 +1,6 @@
+allowBuilds:
+  "@parcel/watcher": true
+  esbuild: true
+
+minimumReleaseAgeExclude:
+  - "@kasegao/dads-ui@0.1.0 || 1.0.0"

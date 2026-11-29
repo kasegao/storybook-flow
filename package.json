@@ -1,0 +1,98 @@
+{
+  "name": "@kasegao/storybook-flow",
+  "version": "0.1.0",
+  "description": "A viewer that lays out Storybook stories as a screen-flow graph and renders the selected story next to it",
+  "keywords": [
+    "storybook",
+    "wireframe",
+    "screen-flow",
+    "prototype",
+    "viewer"
+  ],
+  "license": "MIT",
+  "type": "module",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/kasegao/storybook-flow.git"
+  },
+  "homepage": "https://github.com/kasegao/storybook-flow#readme",
+  "bugs": {
+    "url": "https://github.com/kasegao/storybook-flow/issues"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "sideEffects": [
+    "./dist/lib/preview.js"
+  ],
+  "files": [
+    "dist",
+    "LICENSES",
+    "THIRD_PARTY_NOTICES.md"
+  ],
+  "bin": {
+    "storybook-flow": "./dist/cli/index.js"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/lib/index.d.ts",
+      "default": "./dist/lib/index.js"
+    },
+    "./link": {
+      "types": "./dist/lib/link.d.ts",
+      "default": "./dist/lib/link.js"
+    },
+    "./preview": {
+      "types": "./dist/lib/preview.d.ts",
+      "default": "./dist/lib/preview.js"
+    }
+  },
+  "scripts": {
+    "prepare": "panda codegen",
+    "dev": "vite",
+    "build": "tsc -p tsconfig.build.json && vite build",
+    "typecheck": "tsc",
+    "lint": "biome check .",
+    "lint:fix": "biome check --write .",
+    "storybook": "storybook dev -p 6016",
+    "storybook:build": "storybook build",
+    "test": "vitest run",
+    "test:unit": "vitest run --project unit",
+    "test:storybook": "vitest run --project storybook"
+  },
+  "peerDependencies": {
+    "@storybook/addon-links": "^10.0.0",
+    "storybook": "^10.0.0",
+    "vite": "^8.0.0"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.6.9",
+    "@kasegao/dads-ui": "1.0.0",
+    "@pandacss/dev": "2.6.0",
+    "@pandacss/preset-base": "2.6.0",
+    "@pandacss/vite": "2.6.0",
+    "@storybook/addon-a11y": "10.6.9",
+    "@storybook/addon-docs": "10.6.9",
+    "@storybook/addon-links": "10.6.9",
+    "@storybook/addon-vitest": "10.6.9",
+    "@storybook/react-vite": "10.6.9",
+    "@testing-library/dom": "10.4.2",
+    "@testing-library/react": "16.3.3",
+    "@types/node": "26.6.11",
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.3.0",
+    "@vitejs/plugin-react": "6.3.0",
+    "@vitest/browser-playwright": "5.1.2",
+    "jsdom": "31.0.1",
+    "playwright": "1.65.1",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "storybook": "10.6.9",
+    "typescript": "7.0.2",
+    "vite": "8.4.0",
+    "vitest": "5.1.2"
+  }
+}
