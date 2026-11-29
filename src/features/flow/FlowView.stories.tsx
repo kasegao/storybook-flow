@@ -95,11 +95,23 @@ const mobile = ready({
   ],
 });
 
-const preview = (selection: FlowPreview['selection'] = null): FlowPreview => ({
-  src: placeholder,
-  selection,
-  onMount,
-});
+const onGlobalChange = fn();
+
+const preview = (
+  selection: FlowPreview['selection'] = null,
+  switches: FlowPreview['switches'] = [],
+): FlowPreview => ({ src: placeholder, selection, switches, onMount });
+
+const localeSwitch = {
+  key: 'locale',
+  label: 'Language',
+  options: [
+    { value: 'ja', label: '日本語' },
+    { value: 'en', label: 'English' },
+  ],
+  active: 'en',
+  onChange: onGlobalChange,
+};
 
 const desktopSelection = {
   screen: 'API keys',
@@ -154,6 +166,11 @@ export const NoFacets: Story = {
   args: { graph: ready({ facets: null }) },
 };
 
+export const WithGlobalSwitch: Story = {
+  name: 'With a global switch',
+  args: { preview: preview(desktopSelection, [localeSwitch]) },
+};
+
 export const NoOutgoing: Story = {
   name: 'Story without outgoing links selected',
   args: {
@@ -189,6 +206,16 @@ export const InteractSelected: Story = {
       'href',
       'http://localhost:6006/?path=/story/list--ready',
     );
+  },
+};
+
+export const InteractGlobalSwitch: Story = {
+  ...WithGlobalSwitch,
+  name: 'Interact: With a global switch',
+  play: async ({ canvas, userEvent }) => {
+    await expect(canvas.getByRole('button', { name: 'English', pressed: true })).toBeVisible();
+    await userEvent.click(canvas.getByRole('button', { name: '日本語' }));
+    await expect(onGlobalChange).toHaveBeenCalledWith('ja');
   },
 };
 

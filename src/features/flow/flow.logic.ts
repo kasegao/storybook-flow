@@ -1,4 +1,4 @@
-import type { Classify, FlowConfig, Frame } from '../../lib/config';
+import type { Classify, FlowConfig, Frame, GlobalSwitch } from '../../lib/config';
 import type { LinkTarget, StoryInfo } from '../../lib/protocol';
 import type { FlowScreen, FlowScreenEdge, FlowSelection, FlowStoryEdge } from './FlowViewModel';
 
@@ -140,11 +140,46 @@ export function counterpartStoryId(
   return match?.story.id;
 }
 
+/** Formats globals the way Storybook's `globals` URL parameter expects: `key:value;key:value` */
+export function formatGlobals(globals: Record<string, string>): string {
+  return Object.entries(globals)
+    .map(([key, value]) => `${key}:${value}`)
+    .join(';');
+}
+
+/**
+ * Reads the chosen value of each switch from a `globals` URL parameter.
+ * Unknown keys and values are dropped, and a switch without a valid value gets its first option.
+ */
+export function parseGlobals(
+  param: string | null,
+  switches: GlobalSwitch[],
+): Record<string, string> {
+  const given = new Map(
+    (param ?? '').split(';').flatMap((pair): [string, string][] => {
+      const index = pair.indexOf(':');
+      return index < 0 ? [] : [[pair.slice(0, index), pair.slice(index + 1)]];
+    }),
+  );
+  const globals: Record<string, string> = {};
+  for (const { key, options } of switches) {
+    const value = given.get(key);
+    const chosen = options.find((option) => option.value === value) ?? options[0];
+    if (chosen) globals[key] = chosen.value;
+  }
+  return globals;
+}
+
 /** URL the preview iframe loads first */
-export function previewSrc(storybookUrl: string, storyId: string | null): string {
+export function previewSrc(
+  storybookUrl: string,
+  storyId: string | null,
+  globals: Record<string, string> = {},
+): string {
   const url = new URL('iframe.html', storybookUrl);
   url.searchParams.set('viewMode', 'story');
   if (storyId !== null) url.searchParams.set('id', storyId);
+  if (Object.keys(globals).length > 0) url.searchParams.set('globals', formatGlobals(globals));
   return url.href;
 }
 
@@ -152,15 +187,13 @@ export function toSelection(
   story: StoryInfo | undefined,
   classify: Classify,
   storybookUrl: string,
+  globals: Record<string, string> = {},
 ): FlowSelection | null {
   if (!story) return null;
   const { screen, variant, frame } = classify(story);
-  return {
-    screen,
-    variant,
-    storybookHref: new URL(`?path=/story/${story.id}`, storybookUrl).href,
-    frame: frame ?? null,
-  };
+  const url = new URL(`?path=/story/${story.id}`, storybookUrl);
+  if (Object.keys(globals).length > 0) url.searchParams.set('globals', formatGlobals(globals));
+  return { screen, variant, storybookHref: url.href, frame: frame ?? null };
 }
 
 const MIN_GRAPH_WIDTH = 240;

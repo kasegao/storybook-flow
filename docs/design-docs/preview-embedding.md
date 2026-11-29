@@ -16,7 +16,7 @@ The Storybook manager and preview communicate through a mechanism called the cha
 
 In development mode, the channel in Storybook 10.6 checks the origin of the sender and whether it is a registered iframe. The viewer can run on a different origin from Storybook and is not the manager, so it is subject to those checks. The format of channel messages is not a published specification either.
 
-There are five messages.
+There are six messages.
 
 | Direction        | type           | Meaning                                                                            |
 | ---------------- | -------------- | ---------------------------------------------------------------------------------- |
@@ -25,6 +25,7 @@ There are five messages.
 | Preview → viewer | `navigate`     | A `linkTo` callback was called in the rendered screen                              |
 | Viewer → preview | `requestGraph` | Asks for `graph`                                                                   |
 | Viewer → preview | `select`       | Switches the story being shown                                                     |
+| Viewer → preview | `setGlobals`   | Sets Storybook globals, such as the locale                                         |
 
 Loading every story takes time, so the preview does it only when it receives `requestGraph`. When Storybook is opened on its own, the only cost is listening for messages and sending `ready`.
 
@@ -37,4 +38,4 @@ Loading every story takes time, so the preview does it only when it receives `re
 
 What is sent with `*` is the `id`, `title`, `name` and `tags` of the stories, and the links between them. The values of `args` themselves are not sent. For a public Storybook, everything except the links is already available to anyone in `index.json`.
 
-A page that embeds the preview can only switch the story being shown and ask for every story to be loaded.
+A page that embeds the preview can only switch the story being shown, set Storybook globals, and ask for every story to be loaded.

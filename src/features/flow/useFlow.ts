@@ -22,17 +22,23 @@ type Options = {
   storybookUrl: string;
   /** Story to select first. null selects the first story of the entry screen */
   initialStoryId: string | null;
+  /** Values of the Storybook globals chosen with the switches in the config */
+  initialGlobals: Record<string, string>;
   initialGraphWidth: number;
   /** Called when a story is selected. The Page reflects it in the URL */
   onSelect: (storyId: string) => void;
+  /** Called when a global is switched. The Page reflects it in the URL */
+  onGlobalsChange: (globals: Record<string, string>) => void;
 };
 
 export function useFlow({
   config,
   storybookUrl,
   initialStoryId,
+  initialGlobals,
   initialGraphWidth,
   onSelect,
+  onGlobalsChange,
 }: Options): FlowViewModel {
   const classify = useMemo(() => classifyOf(config), [config]);
   const client = useMemo(() => createPreviewClient(new URL(storybookUrl).origin), [storybookUrl]);
@@ -40,6 +46,7 @@ export function useFlow({
   const [stories, setStories] = useState<StoryInfo[] | null>(null);
   const [selectedId, setSelectedId] = useState(initialStoryId);
   const [facet, setFacet] = useState<string>();
+  const [globals, setGlobals] = useState(initialGlobals);
   const [graphWidth, setGraphWidth] = useState(initialGraphWidth);
 
   // Read the latest values when handling messages from the preview
@@ -92,7 +99,7 @@ export function useFlow({
   }, [stories, graph, selectedId, select]);
 
   // The iframe is loaded only once. Later story switches are done by messaging the preview
-  const [src] = useState(() => previewSrc(storybookUrl, initialStoryId));
+  const [src] = useState(() => previewSrc(storybookUrl, initialStoryId, initialGlobals));
 
   const flowGraph = ((): FlowGraph => {
     if (!stories) return { type: 'loading', storybookUrl };
@@ -121,7 +128,19 @@ export function useFlow({
     graph: flowGraph,
     preview: {
       src,
-      selection: toSelection(selected, classify, storybookUrl),
+      selection: toSelection(selected, classify, storybookUrl, globals),
+      switches: (config.globals ?? []).flatMap(({ key, label, options }) => {
+        const active = globals[key];
+        if (active === undefined) return [];
+        const onChange = (value: string) => {
+          if (value === active) return;
+          const next = { ...globals, [key]: value };
+          setGlobals(next);
+          client.send({ source: SOURCE, type: 'setGlobals', globals: next });
+          onGlobalsChange(next);
+        };
+        return [{ key, label, options, active, onChange }];
+      }),
       onMount: client.attach,
     },
     pane: {

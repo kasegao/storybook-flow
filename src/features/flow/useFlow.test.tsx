@@ -30,6 +30,16 @@ const stories: StoryInfo[] = [
 ];
 
 const config: FlowConfig = {
+  globals: [
+    {
+      key: 'locale',
+      label: 'Language',
+      options: [
+        { value: 'ja', label: '日本語' },
+        { value: 'en', label: 'English' },
+      ],
+    },
+  ],
   entry: 'List',
   classify: (s) => ({
     screen: s.title.replace(/\/(Desktop|Mobile)$/, ''),
@@ -54,6 +64,7 @@ describe('useFlow', () => {
   let frame: HTMLIFrameElement;
   let postMessage: MockInstance;
   const onSelect = vi.fn();
+  const onGlobalsChange = vi.fn();
 
   /** Sends a message from the preview to the viewer */
   const receive = (message: PreviewMessage) =>
@@ -69,8 +80,10 @@ describe('useFlow', () => {
         config,
         storybookUrl: 'http://localhost:6006/',
         initialStoryId,
+        initialGlobals: { locale: 'ja' },
         initialGraphWidth: 500,
         onSelect,
+        onGlobalsChange,
       }),
     );
     act(() => hook.result.current.preview.onMount(frame));
@@ -83,6 +96,7 @@ describe('useFlow', () => {
     if (!frame.contentWindow) throw new Error('the iframe has no window');
     postMessage = vi.spyOn(frame.contentWindow, 'postMessage').mockImplementation(() => {});
     onSelect.mockClear();
+    onGlobalsChange.mockClear();
   });
 
   afterEach(() => frame.remove());
@@ -93,7 +107,9 @@ describe('useFlow', () => {
       type: 'loading',
       storybookUrl: 'http://localhost:6006/',
     });
-    expect(result.current.preview.src).toBe('http://localhost:6006/iframe.html?viewMode=story');
+    expect(result.current.preview.src).toBe(
+      'http://localhost:6006/iframe.html?viewMode=story&globals=locale%3Aja',
+    );
     expect(result.current.preview.selection).toBeNull();
 
     receive({ source: SOURCE, type: 'ready' });
@@ -131,7 +147,7 @@ describe('useFlow', () => {
     receive({ source: SOURCE, type: 'graph', stories });
 
     expect(result.current.preview.src).toBe(
-      'http://localhost:6006/iframe.html?viewMode=story&id=create--editing',
+      'http://localhost:6006/iframe.html?viewMode=story&id=create--editing&globals=locale%3Aja',
     );
     expect(selectedIds(result.current.graph)).toEqual(['create--editing']);
     expect(onSelect).not.toHaveBeenCalled();
@@ -172,6 +188,22 @@ describe('useFlow', () => {
     expect(graph.screens.map((screen) => screen.id)).toEqual(['List']);
     expect(selectedIds(graph)).toEqual(['list-sp--list']);
     expect(result.current.preview.selection?.frame).toEqual({ width: 414, height: 896 });
+  });
+
+  it('passes a switched global to the preview and reports it', () => {
+    const { result } = setup();
+    receive({ source: SOURCE, type: 'graph', stories });
+    expect(result.current.preview.switches).toMatchObject([{ key: 'locale', active: 'ja' }]);
+
+    act(() => result.current.preview.switches[0]?.onChange('en'));
+
+    expect(result.current.preview.switches[0]?.active).toBe('en');
+    expect(postMessage).toHaveBeenLastCalledWith(
+      { source: SOURCE, type: 'setGlobals', globals: { locale: 'en' } },
+      'http://localhost:6006',
+    );
+    expect(onGlobalsChange).toHaveBeenCalledWith({ locale: 'en' });
+    expect(result.current.preview.selection?.storybookHref).toContain('globals=locale%3Aen');
   });
 
   it('becomes empty when there are no stories to show', () => {

@@ -9,7 +9,7 @@ The viewer embeds Storybook's `iframe.html` in an iframe. It receives the list o
 ```
 User's Storybook (iframe)                      Viewer
   src/lib/preview.ts  ── graph, navigate ──▶   src/api/previewClient.ts
-  src/lib/link.ts     ◀── requestGraph, select ──
+  src/lib/link.ts     ◀── requestGraph, select, setGlobals ──
 ```
 
 - The preview sends `ready` once it can take requests. When the viewer answers with `requestGraph`, the preview loads every story, finds the links in their `args`, and returns them in `graph`.

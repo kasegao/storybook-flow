@@ -100,6 +100,23 @@ export default defineConfig({
 | `facet`   | A facet to switch between, such as desktop and mobile. When given, a switch appears and the graph is built only from the stories of the chosen facet |
 | `frame`   | Width and height of the frame to render in. Without it, the story fills the right pane                                                               |
 
+`globals` adds switches that set [Storybook globals](https://storybook.js.org/docs/essentials/toolbars-and-globals), such as the locale or the theme. The chosen values are passed to the rendered story and kept in the `globals` URL parameter. The first option is the default.
+
+```ts
+export default defineConfig({
+  globals: [
+    {
+      key: 'locale',
+      label: 'Language',
+      options: [
+        { value: 'ja', label: '日本語' },
+        { value: 'en', label: 'English' },
+      ],
+    },
+  ],
+});
+```
+
 `entry` names the screen that is placed at the left edge of the graph and selected first. It defaults to the first screen in Storybook's order.
 
 ## Reading the graph

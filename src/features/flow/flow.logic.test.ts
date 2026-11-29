@@ -7,7 +7,9 @@ import {
   counterpartStoryId,
   defaultClassify,
   firstStoryId,
+  formatGlobals,
   listFacets,
+  parseGlobals,
   previewSrc,
   resolveTarget,
   toGraphView,
@@ -205,6 +207,39 @@ describe('previewSrc', () => {
     );
     expect(previewSrc('http://localhost:6006/', null)).toBe(
       'http://localhost:6006/iframe.html?viewMode=story',
+    );
+  });
+});
+
+describe('formatGlobals and parseGlobals', () => {
+  const switches = [
+    {
+      key: 'locale',
+      label: 'Language',
+      options: [
+        { value: 'ja', label: '日本語' },
+        { value: 'en', label: 'English' },
+      ],
+    },
+    { key: 'theme', label: 'Theme', options: [{ value: 'light', label: 'Light' }] },
+  ];
+
+  it('formats globals as the Storybook URL parameter', () => {
+    expect(formatGlobals({ locale: 'en', theme: 'light' })).toBe('locale:en;theme:light');
+  });
+
+  it('reads the chosen values and falls back to the first option', () => {
+    expect(parseGlobals('locale:en', switches)).toEqual({ locale: 'en', theme: 'light' });
+    expect(parseGlobals(null, switches)).toEqual({ locale: 'ja', theme: 'light' });
+  });
+
+  it('drops unknown keys and values', () => {
+    expect(parseGlobals('locale:fr;other:x', switches)).toEqual({ locale: 'ja', theme: 'light' });
+  });
+
+  it('adds the globals to the preview URL', () => {
+    expect(previewSrc('http://localhost:6006/', 'a--b', { locale: 'en' })).toBe(
+      'http://localhost:6006/iframe.html?viewMode=story&id=a--b&globals=locale%3Aen',
     );
   });
 });

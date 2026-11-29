@@ -48,10 +48,20 @@ export type FlowSelection = {
   frame: FlowFrame | null;
 };
 
+/** A switch for a Storybook global, such as the locale */
+export type FlowSwitch = {
+  key: string;
+  label: string;
+  options: { value: string; label: string }[];
+  active: string;
+  onChange: (value: string) => void;
+};
+
 export type FlowPreview = {
   /** URL the iframe loads first. It does not change when the story is switched later */
   src: string;
   selection: FlowSelection | null;
+  switches: FlowSwitch[];
   onMount: (frame: HTMLIFrameElement | null) => void;
 };
 

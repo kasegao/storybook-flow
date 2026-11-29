@@ -28,7 +28,8 @@ export type PreviewMessage =
 
 export type HostMessage =
   | { source: typeof SOURCE; type: 'requestGraph' }
-  | { source: typeof SOURCE; type: 'select'; storyId: string };
+  | { source: typeof SOURCE; type: 'select'; storyId: string }
+  | { source: typeof SOURCE; type: 'setGlobals'; globals: Record<string, string> };
 
 export function isMessage<T extends { source: string }>(data: unknown): data is T {
   return (

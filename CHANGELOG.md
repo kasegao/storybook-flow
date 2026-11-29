@@ -10,3 +10,4 @@ Initial version.
 - `storybook-flow dev` and `storybook-flow build`
 - `linkTo` from `@kasegao/storybook-flow/link`, and `@kasegao/storybook-flow/preview`
 - `flow.config.ts` to define screens, variants, facets and frames
+- Switches for Storybook globals, such as the locale

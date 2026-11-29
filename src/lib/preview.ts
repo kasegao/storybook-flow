@@ -20,6 +20,7 @@ type StorybookPreview = {
     initialArgs: unknown;
   }>;
   onSetCurrentStory?: (selection: { storyId: string; viewMode: 'story' }) => unknown;
+  onUpdateGlobals?: (update: { globals: Record<string, string> }) => unknown;
   storyStoreValue?: {
     storyIndex: { entries: Record<string, { type: string; tags?: string[] }> };
   };
@@ -80,6 +81,8 @@ function setup() {
       void collectStories(current).then((stories) =>
         post({ source: SOURCE, type: 'graph', stories }),
       );
+    } else if (message.type === 'setGlobals') {
+      void current.onUpdateGlobals?.({ globals: message.globals });
     } else if (current.onSetCurrentStory) {
       void current.onSetCurrentStory({ storyId: message.storyId, viewMode: 'story' });
     } else {

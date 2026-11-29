@@ -19,7 +19,13 @@ const bar = css({
   backgroundColor: 'white',
 });
 const title = css({ textStyle: 'dns-16B-130' });
-const trailing = css({ marginInlineStart: 'auto' });
+const trailingGroup = css({
+  display: 'flex',
+  flex: 'none',
+  alignItems: 'center',
+  gap: '16',
+  marginInlineStart: 'auto',
+});
 const scrollArea = css({
   flex: '1',
   minHeight: '0',
@@ -31,6 +37,13 @@ const status = css({ margin: '24', textStyle: 'dns-14N-130', color: 'solid-gray.
 const facetGroup = css({
   display: 'flex',
   marginInlineStart: 'auto',
+  overflow: 'hidden',
+  borderWidth: '1',
+  borderColor: 'solid-gray.420',
+  borderRadius: '6',
+});
+const switchGroup = css({
+  display: 'flex',
   overflow: 'hidden',
   borderWidth: '1',
   borderColor: 'solid-gray.420',
@@ -121,7 +134,7 @@ export function FlowView({ graph, preview, pane }: FlowViewModel) {
       />
 
       <section className={previewPane} aria-label='Preview'>
-        <PreviewHeader selection={preview.selection} />
+        <PreviewHeader selection={preview.selection} switches={preview.switches} />
         <PreviewFrame preview={preview} />
       </section>
     </div>
@@ -130,16 +143,40 @@ export function FlowView({ graph, preview, pane }: FlowViewModel) {
 
 function Facets({ facets }: { facets: FlowFacets }) {
   return (
-    <fieldset className={facetGroup} aria-label='Facet'>
-      {facets.options.map((name) => (
+    <Segmented
+      className={facetGroup}
+      label='Facet'
+      options={facets.options.map((name) => ({ value: name, label: name }))}
+      active={facets.active}
+      onChange={facets.onChange}
+    />
+  );
+}
+
+function Segmented({
+  className,
+  label,
+  options,
+  active,
+  onChange,
+}: {
+  className: string;
+  label: string;
+  options: { value: string; label: string }[];
+  active: string;
+  onChange: (value: string) => void;
+}) {
+  return (
+    <fieldset className={className} aria-label={label}>
+      {options.map((option) => (
         <button
-          key={name}
+          key={option.value}
           type='button'
           className={facetButton}
-          aria-pressed={name === facets.active}
-          onClick={() => facets.onChange(name)}
+          aria-pressed={option.value === active}
+          onClick={() => onChange(option.value)}
         >
-          {name}
+          {option.label}
         </button>
       ))}
     </fieldset>
@@ -161,7 +198,7 @@ function GraphContent({ graph }: { graph: FlowGraph }) {
   }
 }
 
-function PreviewHeader({ selection }: { selection: FlowPreview['selection'] }) {
+function PreviewHeader({ selection, switches }: Pick<FlowPreview, 'selection' | 'switches'>) {
   return (
     <header className={bar}>
       {selection && (
@@ -174,14 +211,21 @@ function PreviewHeader({ selection }: { selection: FlowPreview['selection'] }) {
               {selection.frame.width} × {selection.frame.height}
             </p>
           )}
-          <Link
-            className={trailing}
-            href={selection.storybookHref}
-            target='_blank'
-            rel='noreferrer'
-          >
-            Open in Storybook
-          </Link>
+          <div className={trailingGroup}>
+            {switches.map((item) => (
+              <Segmented
+                key={item.key}
+                className={switchGroup}
+                label={item.label}
+                options={item.options}
+                active={item.active}
+                onChange={item.onChange}
+              />
+            ))}
+            <Link href={selection.storybookHref} target='_blank' rel='noreferrer'>
+              Open in Storybook
+            </Link>
+          </div>
         </>
       )}
     </header>

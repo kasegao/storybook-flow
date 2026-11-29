@@ -22,7 +22,7 @@ Alternatives that were considered and rejected:
 
 Getting the `args` of every story requires loading the story modules. The `index.json` that Storybook emits statically does not contain `args`.
 
-The preview-side code uses `ready`, `loadStory`, `storyStoreValue` and `onSetCurrentStory` of `__STORYBOOK_PREVIEW__`. These are not a public API; they have been verified with Storybook 10.6. The parts that are used are collected in the `StorybookPreview` type in `src/lib/preview.ts`.
+The preview-side code uses `ready`, `loadStory`, `storyStoreValue`, `onSetCurrentStory` and `onUpdateGlobals` of `__STORYBOOK_PREVIEW__`. These are not a public API; they have been verified with Storybook 10.6. The parts that are used are collected in the `StorybookPreview` type in `src/lib/preview.ts`.
 
 ### It does not know whether a link can be triggered
 
