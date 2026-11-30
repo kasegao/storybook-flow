@@ -10,10 +10,12 @@
 
 The package is published to npm as `@kasegao/storybook-flow`.
 
-1. Bump `version` in `package.json` and describe the changes in `CHANGELOG.md`.
+1. Bump `version` in `package.json` and describe the changes in `CHANGELOG.md` under a `## X.Y.Z` heading.
 2. Merge to `main`.
 3. Push a tag `vX.Y.Z` that matches `version`.
 
 `.github/workflows/publish.yml` runs lint, typecheck, tests and the build, then stages the version with `npm stage publish` using npm trusted publishing (OIDC); no npm token is stored in the repository. Approve the staged version from the "Staged Packages" tab on npmjs.com, or with `npm stage approve <stage-id>`. Approval requires 2FA.
+
+After staging, the workflow creates a GitHub Release for the tag. Its notes are the section of `CHANGELOG.md` for that version, so the workflow fails if that section is missing or empty.
 
 The published files are `dist/`, `LICENSES/` and `THIRD_PARTY_NOTICES.md`, as listed in `files` in `package.json`, plus `README.md`, `LICENSE` and `package.json`, which npm always includes. Check them with `npm pack --dry-run`.

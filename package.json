@@ -1,6 +1,6 @@
 {
   "name": "@kasegao/storybook-flow",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "description": "A viewer that lays out Storybook stories as a screen-flow graph and renders the selected story next to it",
   "keywords": [
     "storybook",
