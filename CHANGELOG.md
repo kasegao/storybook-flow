@@ -2,6 +2,12 @@
 
 Notable changes to this project. Versions follow [Semantic Versioning](https://semver.org/).
 
+## 1.0.0
+
+First stable release. There are no functional changes since 0.1.0.
+
+- Releases are now published from GitHub Actions with npm trusted publishing, and each release has a GitHub Release with these notes
+
 ## 0.1.0
 
 Initial version.
