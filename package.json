@@ -54,6 +54,7 @@
     "prepare": "panda codegen",
     "dev": "vite",
     "build": "tsc -p tsconfig.build.json && vite build",
+    "prepack": "pnpm build",
     "typecheck": "tsc",
     "lint": "biome check .",
     "lint:fix": "biome check --write .",

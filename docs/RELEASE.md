@@ -14,13 +14,6 @@ The package is published to npm as `@kasegao/storybook-flow`.
 2. Merge to `main`.
 3. Push a tag `vX.Y.Z` that matches `version`.
 
-`.github/workflows/publish.yml` runs lint, typecheck, tests and the build, then publishes with npm trusted publishing (OIDC); no npm token is stored in the repository.
+`.github/workflows/publish.yml` runs lint, typecheck, tests and the build, then stages the version with `npm stage publish` using npm trusted publishing (OIDC); no npm token is stored in the repository. Approve the staged version from the "Staged Packages" tab on npmjs.com, or with `npm stage approve <stage-id>`. Approval requires 2FA.
 
 The published files are `dist/`, `LICENSES/` and `THIRD_PARTY_NOTICES.md`, as listed in `files` in `package.json`, plus `README.md`, `LICENSE` and `package.json`, which npm always includes. Check them with `npm pack --dry-run`.
-
-## Before the first release
-
-- Create `kasegao/storybook-flow` on GitHub and push.
-- Run `gh actions-lock` and commit `.github/workflows/actions.lock`.
-- On npm, register `publish.yml` of this repository as a trusted publisher for `@kasegao/storybook-flow`.
-- Remove "unreleased" from `0.1.0` in `CHANGELOG.md`.
