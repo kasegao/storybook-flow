@@ -34,7 +34,7 @@
     "THIRD_PARTY_NOTICES.md"
   ],
   "bin": {
-    "storybook-flow": "./dist/cli/index.js"
+    "storybook-flow": "dist/cli/index.js"
   },
   "exports": {
     ".": {
